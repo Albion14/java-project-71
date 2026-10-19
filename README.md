@@ -1,6 +1,6 @@
 # Вычислитель отличий (Java)
 
-[![hexlet-check](https://github.com/Albion14/java-project-71/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/Albion14/java-project-71/actions)
+[![hexlet-check](https://github.com/DocLoki/java-project-71/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/DocLoki/java-project-71/actions)
 
 Консольная утилита, которая сравнивает два файла JSON или YAML по ключам первого уровня и выводит разницу в трёх форматах. Вы разбираете аргументы командной строки через picocli, читаете оба формата через Jackson и выносите каждый формат вывода в свой класс. Тесты на JUnit вы пишете сами, а сборка в GitHub Actions проверяет стиль и порог покрытия.
 
@@ -16,7 +16,7 @@
 <!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
 ```bash
-git clone https://github.com/Albion14/java-project-71.git
+git clone https://github.com/DocLoki/java-project-71.git
 cd java-project-71
 ```
 
