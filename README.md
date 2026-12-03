@@ -1,9 +1,11 @@
 
-[![Java CI](https://github.com/Albion14/java-project-71/actions/workflows/build.yml/badge.svg)](https://github.com/Albion14/java-project-71/actions/workflows/build.yml)
+
 
 # Вычислитель отличий (Java)
 
 [![hexlet-check](https://github.com/Albion14/java-project-71/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/Albion14/java-project-71/actions)
+
+[![Java CI](https://github.com/Albion14/java-project-71/actions/workflows/build.yml/badge.svg)](https://github.com/Albion14/java-project-71/actions/workflows/build.yml) 
 
 Консольная утилита, которая сравнивает два файла JSON или YAML по ключам первого уровня и выводит разницу в трёх форматах. Вы разбираете аргументы командной строки через picocli, читаете оба формата через Jackson и выносите каждый формат вывода в свой класс. Тесты на JUnit вы пишете сами, а сборка в GitHub Actions проверяет стиль и порог покрытия.
 
@@ -13,19 +15,26 @@
 ## Стек
 
 - Java
+- Java Development Kit (JDK): версия 21 или выше
+- Git
 
 ## Установка
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
-
+1. Клонируйте репозиторий:
 ```bash
 git clone https://github.com/Albion14/java-project-71.git
 cd java-project-71
 ```
+2. Соберите дистрибутив утилиты:
+```bash
+cd app
+./gradlew installDist
+
+```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+![Пример работы gendiff](app/src/main/resources/1.png) ![Пример работы](app/src/main/resources/2.png) ![Пример работы](app/src/main/resources/3.png) ![Пример работы](app/src/main/resources/4.png)  ![Пример работы](app/src/main/resources/5.png)
 
 ---
 
@@ -39,4 +48,4 @@ cd java-project-71
 ## О Хекслете
 
 [Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
-![Пример работы gendiff](app/src/main/resources/1.png) ![Пример работы](app/src/main/resources/2.png) ![Пример работы](app/src/main/resources/3.png) ![Пример работы](app/src/main/resources/4.png)  ![Пример работы](app/src/main/resources/5.png)
+
