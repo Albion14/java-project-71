@@ -9,7 +9,6 @@ import java.util.Map;
 public class Formatter {
 
   public static String format(List<Map<String, Object>> diff, String formatName) throws Exception {
-
     return switch (formatName) {
       case "stylish" -> StylishFormatter.format(diff);
       case "plain" -> PlainFormatter.format(diff);

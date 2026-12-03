@@ -28,12 +28,14 @@ public class App implements Callable<Integer> {
 
   @Override
   public Integer call() throws Exception {
-    System.out.println(Differ.generate(filepath1, filepath2, format));
+    String difference = Differ.generate(filepath1, filepath2, format);
+    System.out.println(difference);
     return 0;
   }
 
   public static void main(String[] args) {
-    int exitCode = new CommandLine(new App()).execute(args);
+    CommandLine cmd = new CommandLine(new App());
+    int exitCode = cmd.execute(args);
     System.exit(exitCode);
   }
 }

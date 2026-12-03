@@ -3,49 +3,49 @@ package hexlet.code.formatters;
 import hexlet.code.DiffBuilder;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class PlainFormatter {
 
   public static String format(List<Map<String, Object>> diff) {
     return diff.stream()
-        .filter(entry -> !"unchanged".equals(entry.get("status")))
-        .map(PlainFormatter::formatEntry)
-        .reduce((first, second) -> first + "\n" + second)
-        .orElse("");
+        .filter(item -> !"unchanged".equals(item.get("status")))
+        .map(PlainFormatter::renderProperty)
+        .collect(Collectors.joining("\n"));
   }
 
-  private static String formatEntry(Map<String, Object> entry) {
-    String key = (String) entry.get("key");
-    String status = (String) entry.get("status");
+  private static String renderProperty(Map<String, Object> node) {
+    String property = (String) node.get("key");
+    String status = (String) node.get("status");
 
     return switch (status) {
       case "added" ->
-          "Property '" + key + "' was added with value: " + formatValue(entry.get("value"));
-      case "removed" -> "Property '" + key + "' was removed";
+          "Property '" + property + "' was added with value: " + stringify(node.get("value"));
+      case "removed" -> "Property '" + property + "' was removed";
       case "changed" ->
           "Property '"
-              + key
+              + property
               + "' was updated. From "
-              + formatValue(entry.get("oldValue"))
+              + stringify(node.get("oldValue"))
               + " to "
-              + formatValue(entry.get("newValue"));
+              + stringify(node.get("newValue"));
       default -> throw new IllegalArgumentException("Unknown status: " + status);
     };
   }
 
-  private static String formatValue(Object value) {
-    if (value == DiffBuilder.NullValue.INSTANCE) {
+  private static String stringify(Object val) {
+    if (val == DiffBuilder.NullValue.INSTANCE) {
       return "null";
     }
 
-    if (value instanceof Map || value instanceof List) {
+    if (val instanceof Map || val instanceof List) {
       return "[complex value]";
     }
 
-    if (value instanceof String) {
-      return "'" + value + "'";
+    if (val instanceof String) {
+      return "'" + val + "'";
     }
 
-    return String.valueOf(value);
+    return String.valueOf(val);
   }
 }

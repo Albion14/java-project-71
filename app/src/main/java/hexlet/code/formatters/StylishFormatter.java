@@ -8,37 +8,34 @@ import java.util.stream.Collectors;
 public class StylishFormatter {
 
   public static String format(List<Map<String, Object>> diff) {
-    List<String> lines =
-        diff.stream().map(StylishFormatter::formatEntry).collect(Collectors.toList());
+    String formattedBody =
+        diff.stream().map(StylishFormatter::renderItem).collect(Collectors.joining("\n"));
 
-    return "{\n" + String.join("\n", lines) + "\n}";
+    return "{\n" + formattedBody + "\n}";
   }
 
-  private static String formatEntry(Map<String, Object> entry) {
-    String key = (String) entry.get("key");
-    String status = (String) entry.get("status");
+  private static String renderItem(Map<String, Object> node) {
+    String propName = (String) node.get("key");
+    String state = (String) node.get("status");
 
-    return switch (status) {
-      case "unchanged" -> "    " + key + ": " + valueToString(entry.get("value"));
-      case "added" -> "  + " + key + ": " + valueToString(entry.get("value"));
-      case "removed" -> "  - " + key + ": " + valueToString(entry.get("value"));
+    return switch (state) {
+      case "unchanged" -> "    " + propName + ": " + stringify(node.get("value"));
+      case "added" -> "  + " + propName + ": " + stringify(node.get("value"));
+      case "removed" -> "  - " + propName + ": " + stringify(node.get("value"));
       case "changed" ->
           "  - "
-              + key
+              + propName
               + ": "
-              + valueToString(entry.get("oldValue"))
+              + stringify(node.get("oldValue"))
               + "\n  + "
-              + key
+              + propName
               + ": "
-              + valueToString(entry.get("newValue"));
-      default -> throw new IllegalArgumentException("Unknown status: " + status);
+              + stringify(node.get("newValue"));
+      default -> throw new IllegalArgumentException("Unknown status: " + state);
     };
   }
 
-  private static String valueToString(Object value) {
-    if (value == DiffBuilder.NullValue.INSTANCE) {
-      return "null";
-    }
-    return String.valueOf(value);
+  private static String stringify(Object val) {
+    return val == DiffBuilder.NullValue.INSTANCE ? "null" : String.valueOf(val);
   }
 }

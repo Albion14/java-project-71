@@ -2,6 +2,7 @@ package hexlet.code;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 public class Differ {
@@ -13,26 +14,30 @@ public class Differ {
   public static String generate(String filePath1, String filePath2, String formatName)
       throws Exception {
 
-    String content1 = Files.readString(Path.of(filePath1));
-    String content2 = Files.readString(Path.of(filePath2));
+    Path path1 = Path.of(filePath1);
+    Path path2 = Path.of(filePath2);
 
-    Map<String, Object> data1 = Parser.parse(content1, getDataFormat(filePath1));
-    Map<String, Object> data2 = Parser.parse(content2, getDataFormat(filePath2));
+    String rawContent1 = Files.readString(path1);
+    String rawContent2 = Files.readString(path2);
 
-    return Formatter.format(DiffBuilder.build(data1, data2), formatName);
+    String dataFormat1 = detectDataFormat(filePath1);
+    String dataFormat2 = detectDataFormat(filePath2);
+
+    Map<String, Object> dataMap1 = Parser.parse(rawContent1, dataFormat1);
+    Map<String, Object> dataMap2 = Parser.parse(rawContent2, dataFormat2);
+
+    List<Map<String, Object>> diffTree = DiffBuilder.build(dataMap1, dataMap2);
+
+    return Formatter.format(diffTree, formatName);
   }
 
-  private static String getDataFormat(String filePath) throws Exception {
-    if (filePath.endsWith(".yml")) {
-      return "yml";
-    }
-    if (filePath.endsWith(".yaml")) {
-      return "yaml";
-    }
-    if (filePath.endsWith(".json")) {
+  private static String detectDataFormat(String path) throws Exception {
+    if (path.endsWith(".json")) {
       return "json";
     }
-
-    throw new Exception("Unknown data format: " + filePath);
+    if (path.endsWith(".yml") || path.endsWith(".yaml")) {
+      return path.endsWith(".yml") ? "yml" : "yaml";
+    }
+    throw new Exception("Unknown data format: " + path);
   }
 }

@@ -5,22 +5,26 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.net.URL;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class DifferTest {
 
-  private Path getResourcePath(String name) throws Exception {
-    return Path.of(getClass().getClassLoader().getResource(name).toURI());
+  private Path fetchFixturePath(String filename) throws Exception {
+    URL url = getClass().getClassLoader().getResource(filename);
+    URI uri = url.toURI();
+    return Path.of(uri);
   }
 
   @Test
-  void testJsonInputDefaultFormat() throws Exception {
-    Path file1 = getResourcePath("file1.json");
-    Path file2 = getResourcePath("file2.json");
+  void testGenerateWithJsonDefaultFormat() throws Exception {
+    Path path1 = fetchFixturePath("file1.json");
+    Path path2 = fetchFixturePath("file2.json");
 
-    String expected =
+    String expectedOutput =
         """
             {
               - follow: false
@@ -31,15 +35,16 @@ class DifferTest {
               + verbose: true
             }""";
 
-    assertEquals(expected, Differ.generate(file1.toString(), file2.toString()));
+    String result = Differ.generate(path1.toString(), path2.toString());
+    assertEquals(expectedOutput, result);
   }
 
   @Test
-  void testYamlInputDefaultFormat() throws Exception {
-    Path file1 = getResourcePath("file1.yml");
-    Path file2 = getResourcePath("file2.yml");
+  void testGenerateWithYamlDefaultFormat() throws Exception {
+    Path path1 = fetchFixturePath("file1.yml");
+    Path path2 = fetchFixturePath("file2.yml");
 
-    String expected =
+    String expectedOutput =
         """
             {
               - follow: false
@@ -50,15 +55,16 @@ class DifferTest {
               + verbose: true
             }""";
 
-    assertEquals(expected, Differ.generate(file1.toString(), file2.toString()));
+    String result = Differ.generate(path1.toString(), path2.toString());
+    assertEquals(expectedOutput, result);
   }
 
   @Test
-  void testJsonInputStylishFormat() throws Exception {
-    Path file1 = getResourcePath("file1.json");
-    Path file2 = getResourcePath("file2.json");
+  void testGenerateWithJsonStylishFormat() throws Exception {
+    Path path1 = fetchFixturePath("file1.json");
+    Path path2 = fetchFixturePath("file2.json");
 
-    String expected =
+    String expectedOutput =
         """
             {
               - follow: false
@@ -69,15 +75,16 @@ class DifferTest {
               + verbose: true
             }""";
 
-    assertEquals(expected, Differ.generate(file1.toString(), file2.toString(), "stylish"));
+    String result = Differ.generate(path1.toString(), path2.toString(), "stylish");
+    assertEquals(expectedOutput, result);
   }
 
   @Test
-  void testYamlInputStylishFormat() throws Exception {
-    Path file1 = getResourcePath("file1.yml");
-    Path file2 = getResourcePath("file2.yml");
+  void testGenerateWithYamlStylishFormat() throws Exception {
+    Path path1 = fetchFixturePath("file1.yml");
+    Path path2 = fetchFixturePath("file2.yml");
 
-    String expected =
+    String expectedOutput =
         """
             {
               - follow: false
@@ -88,15 +95,16 @@ class DifferTest {
               + verbose: true
             }""";
 
-    assertEquals(expected, Differ.generate(file1.toString(), file2.toString(), "stylish"));
+    String result = Differ.generate(path1.toString(), path2.toString(), "stylish");
+    assertEquals(expectedOutput, result);
   }
 
   @Test
-  void testJsonInputPlainFormat() throws Exception {
-    Path file1 = getResourcePath("nested1.json");
-    Path file2 = getResourcePath("nested2.json");
+  void testGenerateWithJsonPlainFormat() throws Exception {
+    Path path1 = fetchFixturePath("nested1.json");
+    Path path2 = fetchFixturePath("nested2.json");
 
-    String expected =
+    String expectedOutput =
         """
             Property 'chars2' was updated. From [complex value] to false
             Property 'checked' was updated. From false to true
@@ -112,47 +120,48 @@ class DifferTest {
             Property 'setting2' was updated. From 200 to 300
             Property 'setting3' was updated. From true to 'none'""";
 
-    assertEquals(expected, Differ.generate(file1.toString(), file2.toString(), "plain"));
+    String result = Differ.generate(path1.toString(), path2.toString(), "plain");
+    assertEquals(expectedOutput, result);
   }
 
   @Test
-  void testYamlInputPlainFormat() throws Exception {
-    Path file1 = getResourcePath("file1.yml");
-    Path file2 = getResourcePath("file2.yml");
+  void testGenerateWithYamlPlainFormat() throws Exception {
+    Path path1 = fetchFixturePath("file1.yml");
+    Path path2 = fetchFixturePath("file2.yml");
 
-    String result = Differ.generate(file1.toString(), file2.toString(), "plain");
+    String diffOutput = Differ.generate(path1.toString(), path2.toString(), "plain");
 
-    assertTrue(result.contains("Property '"));
+    assertTrue(diffOutput.contains("Property '"));
   }
 
   @Test
-  void testJsonInputJsonFormat() throws Exception {
-    Path file1 = getResourcePath("nested1.json");
-    Path file2 = getResourcePath("nested2.json");
+  void testGenerateWithJsonJsonFormat() throws Exception {
+    Path path1 = fetchFixturePath("nested1.json");
+    Path path2 = fetchFixturePath("nested2.json");
 
-    String result = Differ.generate(file1.toString(), file2.toString(), "json");
+    String diffOutput = Differ.generate(path1.toString(), path2.toString(), "json");
 
-    ObjectMapper mapper = new ObjectMapper();
-    List<?> parsed = mapper.readValue(result, List.class);
+    ObjectMapper jsonMapper = new ObjectMapper();
+    List<?> parsedList = jsonMapper.readValue(diffOutput, List.class);
 
-    assertFalse(parsed.isEmpty());
-    assertTrue(result.startsWith("["));
-    assertTrue(result.contains("\"status\""));
-    assertTrue(result.contains("\"changed\""));
+    assertFalse(parsedList.isEmpty());
+    assertTrue(diffOutput.startsWith("["));
+    assertTrue(diffOutput.contains("\"status\""));
+    assertTrue(diffOutput.contains("\"changed\""));
   }
 
   @Test
-  void testYamlInputJsonFormat() throws Exception {
-    Path file1 = getResourcePath("file1.yml");
-    Path file2 = getResourcePath("file2.yml");
+  void testGenerateWithYamlJsonFormat() throws Exception {
+    Path path1 = fetchFixturePath("file1.yml");
+    Path path2 = fetchFixturePath("file2.yml");
 
-    String result = Differ.generate(file1.toString(), file2.toString(), "json");
+    String diffOutput = Differ.generate(path1.toString(), path2.toString(), "json");
 
-    ObjectMapper mapper = new ObjectMapper();
-    List<?> parsed = mapper.readValue(result, List.class);
+    ObjectMapper jsonMapper = new ObjectMapper();
+    List<?> parsedList = jsonMapper.readValue(diffOutput, List.class);
 
-    assertFalse(parsed.isEmpty());
-    assertTrue(result.startsWith("["));
-    assertTrue(result.contains("\"status\""));
+    assertFalse(parsedList.isEmpty());
+    assertTrue(diffOutput.startsWith("["));
+    assertTrue(diffOutput.contains("\"status\""));
   }
 }

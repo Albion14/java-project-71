@@ -9,25 +9,21 @@ import java.util.Map;
 public class JsonFormatter {
 
   public static String format(List<Map<String, Object>> diff) throws Exception {
+    List<Map<String, Object>> sanitized = diff.stream().map(JsonFormatter::sanitizeNode).toList();
 
-    List<Map<String, Object>> normalized =
-        diff.stream().map(JsonFormatter::normalizeEntry).toList();
-
-    return new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(normalized);
+    ObjectMapper mapper = new ObjectMapper();
+    return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(sanitized);
   }
 
-  private static Map<String, Object> normalizeEntry(Map<String, Object> entry) {
-    Map<String, Object> result = new LinkedHashMap<>();
+  private static Map<String, Object> sanitizeNode(Map<String, Object> node) {
+    Map<String, Object> resultMap = new LinkedHashMap<>();
 
-    entry.forEach(
-        (key, value) -> {
-          if (value == DiffBuilder.NullValue.INSTANCE) {
-            result.put(key, null);
-          } else {
-            result.put(key, value);
-          }
+    node.forEach(
+        (key, val) -> {
+          Object cleanedVal = val == DiffBuilder.NullValue.INSTANCE ? null : val;
+          resultMap.put(key, cleanedVal);
         });
 
-    return result;
+    return resultMap;
   }
 }

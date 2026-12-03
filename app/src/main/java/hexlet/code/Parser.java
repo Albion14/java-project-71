@@ -8,14 +8,15 @@ import java.util.Map;
 public class Parser {
 
   public static Map<String, Object> parse(String content, String dataFormat) throws Exception {
-
-    ObjectMapper mapper =
-        switch (dataFormat) {
-          case "yml", "yaml" -> new ObjectMapper(new YAMLFactory());
-          case "json" -> new ObjectMapper();
-          default -> throw new Exception("Unknown data format: " + dataFormat);
-        };
-
+    ObjectMapper mapper = instantiateObjectMapper(dataFormat);
     return mapper.readValue(content, new TypeReference<Map<String, Object>>() {});
+  }
+
+  private static ObjectMapper instantiateObjectMapper(String format) throws Exception {
+    return switch (format) {
+      case "json" -> new ObjectMapper();
+      case "yml", "yaml" -> new ObjectMapper(new YAMLFactory());
+      default -> throw new Exception("Unknown data format: " + format);
+    };
   }
 }
