@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.TreeSet;
 
 public class DiffBuilder {
@@ -12,47 +11,65 @@ public class DiffBuilder {
   public static List<Map<String, Object>> build(
       Map<String, Object> data1, Map<String, Object> data2) throws Exception {
 
-    Set<String> sortedKeys = new TreeSet<>(data1.keySet());
-    sortedKeys.addAll(data2.keySet());
+    TreeSet<String> keys = new TreeSet<>();
+    keys.addAll(data1.keySet());
+    keys.addAll(data2.keySet());
 
-    List<Map<String, Object>> diffList = new ArrayList<>();
+    List<Map<String, Object>> result = new ArrayList<>();
 
-    for (String key : sortedKeys) {
-      boolean hasFirst = data1.containsKey(key);
-      boolean hasSecond = data2.containsKey(key);
+    for (String key : keys) {
+      boolean existsInFirst = data1.containsKey(key);
+      boolean existsInSecond = data2.containsKey(key);
 
-      if (hasFirst && hasSecond) {
-        Object val1 = data1.get(key);
-        Object val2 = data2.get(key);
+      if (existsInFirst && existsInSecond) {
+        Object value1 = data1.get(key);
+        Object value2 = data2.get(key);
 
-        if (Objects.equals(val1, val2)) {
-          diffList.add(Map.of("key", key, "status", "unchanged", "value", wrapNull(val1)));
+        if (Objects.equals(value1, value2)) {
+          result.add(
+              Map.of(
+                  "key",
+                  key,
+                  "status",
+                  "unchanged",
+                  "value",
+                  value1 == null ? NullValue.INSTANCE : value1));
         } else {
-          diffList.add(
+          result.add(
               Map.of(
                   "key",
                   key,
                   "status",
                   "changed",
                   "oldValue",
-                  wrapNull(val1),
+                  value1 == null ? NullValue.INSTANCE : value1,
                   "newValue",
-                  wrapNull(val2)));
+                  value2 == null ? NullValue.INSTANCE : value2));
         }
-      } else if (hasFirst) {
-        diffList.add(Map.of("key", key, "status", "removed", "value", wrapNull(data1.get(key))));
-      } else if (hasSecond) {
-        diffList.add(Map.of("key", key, "status", "added", "value", wrapNull(data2.get(key))));
+      } else if (existsInFirst) {
+        result.add(
+            Map.of(
+                "key",
+                key,
+                "status",
+                "removed",
+                "value",
+                data1.get(key) == null ? NullValue.INSTANCE : data1.get(key)));
+      } else if (existsInSecond) {
+        result.add(
+            Map.of(
+                "key",
+                key,
+                "status",
+                "added",
+                "value",
+                data2.get(key) == null ? NullValue.INSTANCE : data2.get(key)));
       } else {
         throw new Exception("Unknown key: " + key);
       }
     }
 
-    return diffList;
-  }
-
-  private static Object wrapNull(Object val) {
-    return val == null ? NullValue.INSTANCE : val;
+    return result;
   }
 
   public enum NullValue {
