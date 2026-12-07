@@ -32,7 +32,8 @@ public class Differ {
   }
 
   private static String getExtension(String filePath) {
-    int index = filePath.lastIndexOf('.');
-    return index > 0 ? filePath.substring(index + 1) : "";
+    String fileName = Path.of(filePath).getFileName().toString();
+    int index = fileName.lastIndexOf('.');
+    return index > 0 ? fileName.substring(index + 1) : "";
   }
 }
