@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -38,8 +37,7 @@ class DifferTest {
   }
 
   private static Path fetchFixturePath(String filename) throws Exception {
-    URL url = DifferTest.class.getClassLoader()
-            .getResource("fixtures/" + filename);
+    URL url = DifferTest.class.getClassLoader().getResource("fixtures/" + filename);
 
     if (url == null) {
       throw new IllegalStateException("Fixture not found: " + filename);
@@ -49,32 +47,21 @@ class DifferTest {
   }
 
   private static String readFixture(String filename) throws Exception {
-    URL url = DifferTest.class.getClassLoader()
-            .getResource("fixtures/" + filename);
+    URL url = DifferTest.class.getClassLoader().getResource("fixtures/" + filename);
 
     if (url == null) {
       throw new IllegalStateException("Fixture not found: " + filename);
     }
 
-    return Files.readString(
-                    Path.of(url.toURI()),
-                    StandardCharsets.UTF_8
-            ).replace("\r\n", "\n")
-            .replace("\r", "\n")
-            .stripTrailing();
+    return Files.readString(Path.of(url.toURI()), StandardCharsets.UTF_8)
+        .replace("\r\n", "\n")
+        .replace("\r", "\n")
+        .stripTrailing();
   }
 
-  private void assertFormat(
-          Path first,
-          Path second,
-          String format,
-          String expected
-  ) throws Exception {
-    String actual = Differ.generate(
-            first.toString(),
-            second.toString(),
-            format
-    );
+  private void assertFormat(Path first, Path second, String format, String expected)
+      throws Exception {
+    String actual = Differ.generate(first.toString(), second.toString(), format);
 
     if ("json".equals(format)) {
       JsonNode expectedNode = MAPPER.readTree(expected);
@@ -107,10 +94,7 @@ class DifferTest {
     String actual = Differ.generate(json1.toString(), json2.toString());
 
     assertEquals(expectedStylish, actual.stripTrailing());
-    assertEquals(
-            Differ.generate(json1.toString(), json2.toString(), "stylish"),
-            actual
-    );
+    assertEquals(Differ.generate(json1.toString(), json2.toString(), "stylish"), actual);
   }
 
   // YAML input
@@ -135,9 +119,6 @@ class DifferTest {
     String actual = Differ.generate(yaml1.toString(), yaml2.toString());
 
     assertEquals(expectedStylish, actual.stripTrailing());
-    assertEquals(
-            Differ.generate(yaml1.toString(), yaml2.toString(), "stylish"),
-            actual
-    );
+    assertEquals(Differ.generate(yaml1.toString(), yaml2.toString(), "stylish"), actual);
   }
 }
